@@ -50,7 +50,7 @@ func (p *PermissionMiddleware) Handle(command api.Command, next api.CommandExecu
 			errEmbed := &discordgo.MessageEmbed{
 				Title:       "Unauthorized!",
 				Color:       api.ColorError,
-				Description: "You don't have permission to use this command.\nPlease notify **Luda** if you believe this is a mistake.",
+				Description: "You don't have permission to use this command.\nPlease notify <@556132236697665547> if you believe this is a mistake.",
 			}
 			response := &discordgo.InteractionResponse{
 				Type: discordgo.InteractionResponseChannelMessageWithSource,
@@ -95,7 +95,7 @@ func (p *PermissionMiddleware) Handle(command api.Command, next api.CommandExecu
 				errEmbed := &discordgo.MessageEmbed{
 					Title:       "Unauthorized!",
 					Color:       api.ColorError,
-					Description: fmt.Sprintf("You don't have the required permission `%s`.\nPlease notify **Luda** if you believe this is a mistake.", permission),
+					Description: fmt.Sprintf("You don't have the required permission `%s`.\nPlease notify <@556132236697665547> if you believe this is a mistake.", permission),
 				}
 				response := &discordgo.InteractionResponse{
 					Type: discordgo.InteractionResponseChannelMessageWithSource,

@@ -10,6 +10,7 @@ import (
 	"github.com/DownloadableFox/twotto-v2/internal/api"
 	"github.com/DownloadableFox/twotto-v2/internal/config"
 	"github.com/DownloadableFox/twotto-v2/internal/modules/core"
+	"github.com/DownloadableFox/twotto-v2/internal/modules/permissions"
 	"github.com/DownloadableFox/twotto-v2/internal/modules/yiff"
 	"github.com/bwmarrin/discordgo"
 	"github.com/rs/zerolog"
@@ -52,8 +53,9 @@ func main() {
 	log.Info().Msg("Registering modules ...")
 	if err := moduleManager.RegisterModules(
 		core.NewCoreModule(log.Logger),
+		permissions.NewPermissionsModule(log.Logger),
 		yiff.NewYiffModule(log.Logger),
-	); err != nil {
+		); err != nil {
 		log.Fatal().Err(err).Msg("Failed to register module!")
 	}
 

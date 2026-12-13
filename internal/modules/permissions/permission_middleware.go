@@ -23,9 +23,10 @@ type PermissionMiddleware struct {
 	service *PermissionService
 }
 
-func NewPermissionMiddleware(parent zerolog.Logger) *PermissionMiddleware {
+func NewPermissionMiddleware(parent zerolog.Logger, service *PermissionService) *PermissionMiddleware {
 	return &PermissionMiddleware{
-		logger: parent.With().Str("middleware", "permission").Logger(),
+		logger:  parent.With().Str("middleware", "permission").Logger(),
+		service: service,
 	}
 }
 

@@ -15,6 +15,8 @@ import (
 	"github.com/bwmarrin/discordgo"
 	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/log"
+	"gorm.io/driver/sqlite"
+	"gorm.io/gorm"
 )
 
 func init() {
@@ -49,11 +51,24 @@ func main() {
 	eventManager := api.NewEventManager()
 	taskManager := api.NewTaskManager()
 
+	// Initialize the database
+	dbPath := config.DB
+	if dbPath == "" {
+		dbPath = "data/twotto.db"
+	}
+	if err := os.MkdirAll("data", 0755); err != nil {
+		log.Fatal().Err(err).Msg("Failed to create data directory!")
+	}
+	db, err := gorm.Open(sqlite.Open(dbPath), &gorm.Config{})
+	if err != nil {
+		log.Fatal().Err(err).Msg("Failed to connect to database!")
+	}
+
 	// Register the core module
 	log.Info().Msg("Registering modules ...")
 	if err := moduleManager.RegisterModules(
 		core.NewCoreModule(log.Logger),
-		permissions.NewPermissionsModule(log.Logger),
+		permissions.NewPermissionsModule(log.Logger, db),
 		yiff.NewYiffModule(log.Logger),
 		); err != nil {
 		log.Fatal().Err(err).Msg("Failed to register module!")
@@ -70,6 +85,12 @@ func main() {
 		log.Fatal().Err(err).Msg("Failed to connect to Discord!")
 	}
 	defer client.Close()
+	defer func() {
+		sqlDB, err := db.DB()
+		if err == nil {
+			sqlDB.Close()
+		}
+	}()
 
 	// Register commands
 	log.Info().Msg("Registering commands ...")

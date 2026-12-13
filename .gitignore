@@ -4,3 +4,6 @@ data/
 config.json
 *_gen.go
 .env
+
+# Twotto v1 for reference
+twotto-v1/

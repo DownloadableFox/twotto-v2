@@ -113,7 +113,7 @@ func (p *PermissionCommand) Execute(c context.Context, s *discordgo.Session, i *
 func (p *PermissionCommand) handleGrant(c context.Context, s *discordgo.Session, i *discordgo.InteractionCreate, options []*discordgo.ApplicationCommandInteractionDataOption) error {
 	guildID := i.GuildID
 
-	role, err := getRoleOption(s, i, options, "role")
+	role, err := api.GetRoleOption(i, options, "role")
 	if err != nil {
 		return editEmbed(i, s, &discordgo.MessageEmbed{
 			Title:       "Failed to grant permission :(",
@@ -150,7 +150,7 @@ func (p *PermissionCommand) handleGrant(c context.Context, s *discordgo.Session,
 func (p *PermissionCommand) handleRevoke(c context.Context, s *discordgo.Session, i *discordgo.InteractionCreate, options []*discordgo.ApplicationCommandInteractionDataOption) error {
 	guildID := i.GuildID
 
-	role, err := getRoleOption(s, i, options, "role")
+	role, err := api.GetRoleOption(i, options, "role")
 	if err != nil {
 		return editEmbed(i, s, &discordgo.MessageEmbed{
 			Title:       "Failed to revoke permission :(",
@@ -187,7 +187,7 @@ func (p *PermissionCommand) handleRevoke(c context.Context, s *discordgo.Session
 func (p *PermissionCommand) handleList(c context.Context, s *discordgo.Session, i *discordgo.InteractionCreate, options []*discordgo.ApplicationCommandInteractionDataOption) error {
 	guildID := i.GuildID
 
-	role, err := getRoleOption(s, i, options, "role")
+	role, err := api.GetRoleOption(i, options, "role")
 	if err != nil {
 		return editEmbed(i, s, &discordgo.MessageEmbed{
 			Title:       "Failed to list permissions :(",
@@ -223,60 +223,6 @@ func (p *PermissionCommand) handleList(c context.Context, s *discordgo.Session, 
 		Color:       api.ColorInfo,
 		Description: description,
 	})
-}
-
-// getRoleOption extracts a role ID from command options by name.
-func getRoleOption(s *discordgo.Session, i *discordgo.InteractionCreate, options []*discordgo.ApplicationCommandInteractionDataOption, name string) (string, error) {
-	for _, option := range options {
-		if option.Name == name {
-			if option.Type != discordgo.ApplicationCommandOptionRole {
-				return "", api.ErrOptionUnexpectedType
-			}
-			_ = option.RoleValue(s, i.GuildID) // validate type; discard result
-			roleID := extractRoleID(option, s, i)
-			if roleID == "" {
-				return "", api.ErrOptionNotFound
-			}
-			return roleID, nil
-		}
-	}
-	return "", api.ErrOptionNotFound
-}
-
-// extractRoleID tries multiple strategies to reliably extract a role ID.
-func extractRoleID(option *discordgo.ApplicationCommandInteractionDataOption, s *discordgo.Session, i *discordgo.InteractionCreate) string {
-	// Strategy 1: Direct string value
-	if v, ok := option.Value.(string); ok && v != "" {
-		return v
-	}
-
-	// Strategy 2: Numeric value (JSON floats for large integers)
-	if v, ok := option.Value.(float64); ok {
-		return fmt.Sprintf("%.0f", v)
-	}
-
-	// Strategy 3: Use Resolved map from ApplicationCommandData
-	if cmdData, ok := i.Data.(*discordgo.ApplicationCommandInteractionData); ok {
-		if cmdData.Resolved != nil {
-			for rid := range cmdData.Resolved.Roles {
-				if fmt.Sprintf("%v", option.Value) == rid {
-					return rid
-				}
-			}
-		}
-	}
-
-	// Strategy 4: Fallback to Member.Roles if they somehow reference this option
-	if i.Member != nil {
-		valStr := fmt.Sprintf("%v", option.Value)
-		for _, rid := range i.Member.Roles {
-			if valStr == rid {
-				return rid
-			}
-		}
-	}
-
-	return ""
 }
 
 // editEmbed edits the pending deferred interaction response with an embed.

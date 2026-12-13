@@ -164,7 +164,7 @@ func (w *WhitelistCommand) Execute(c context.Context, s *discordgo.Session, i *d
 func (w *WhitelistCommand) handleAdd(c context.Context, s *discordgo.Session, i *discordgo.InteractionCreate, options []*discordgo.ApplicationCommandInteractionDataOption) error {
 	guildID := i.GuildID
 
-	userID, err := getUserIDOption(s, i, options, "user")
+	userID, err := api.GetUserOption(i, options, "user")
 	if err != nil {
 		return editEmbed(i, s, &discordgo.MessageEmbed{
 			Title:       "Failed to add user :(",
@@ -194,7 +194,7 @@ func (w *WhitelistCommand) handleAdd(c context.Context, s *discordgo.Session, i 
 func (w *WhitelistCommand) handleRemove(c context.Context, s *discordgo.Session, i *discordgo.InteractionCreate, options []*discordgo.ApplicationCommandInteractionDataOption) error {
 	guildID := i.GuildID
 
-	userID, err := getUserIDOption(s, i, options, "user")
+	userID, err := api.GetUserOption(i, options, "user")
 	if err != nil {
 		return editEmbed(i, s, &discordgo.MessageEmbed{
 			Title:       "Failed to remove user :(",
@@ -368,7 +368,7 @@ func (w *WhitelistCommand) configStatus(c context.Context, s *discordgo.Session,
 }
 
 func (w *WhitelistCommand) configSetDefaultRole(c context.Context, s *discordgo.Session, i *discordgo.InteractionCreate, options []*discordgo.ApplicationCommandInteractionDataOption) error {
-	roleID, err := getRoleIDOption(s, i, options, "role")
+	roleID, err := api.GetRoleOption(i, options, "role")
 	if err != nil {
 		return editEmbed(i, s, &discordgo.MessageEmbed{
 			Title:       "Failed to set default role :(",

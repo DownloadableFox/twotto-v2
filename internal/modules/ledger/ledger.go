@@ -40,12 +40,12 @@ func (*Content) TableName() string { return "ledger_contents" }
 // Attachment stores metadata and binary content for file uploads.
 type Attachment struct {
 	gorm.Model
-	MessageID  string `gorm:"size:20;not null;index:idx_att_msg,priority:1"`
-	URL        string `gorm:"size:512"`
-	Filename   string `gorm:"size:255"`
-	Size       int64  `gorm:"default:0"`
+	MessageID   string `gorm:"size:20;not null;index:idx_att_msg,priority:1"`
+	URL         string `gorm:"size:512"`
+	Filename    string `gorm:"size:255"`
+	Size        int64  `gorm:"default:0"`
 	ContentType string `gorm:"size:128"`
-	Blob       []byte `gorm:"type:blob"`
+	Blob        []byte `gorm:"type:blob"`
 }
 
 func (*Attachment) TableName() string { return "ledger_attachments" }

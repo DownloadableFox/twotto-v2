@@ -9,7 +9,7 @@ import (
 
 // Command data helper errors.
 var (
-	ErrOptionNotFound     = fmt.Errorf("option not found")
+	ErrOptionNotFound       = fmt.Errorf("option not found")
 	ErrOptionUnexpectedType = fmt.Errorf("unexpected option type")
 )
 

@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/bwmarrin/discordgo"
 	"github.com/DownloadableFox/twotto-v2/internal/api"
+	"github.com/bwmarrin/discordgo"
 )
 
 func (svc *Service) sendDeleteEmbed(ctx context.Context, guildID, channelID, messageID string, content string, fullMsg *discordgo.Message) {

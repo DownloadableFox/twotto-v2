@@ -14,23 +14,23 @@ var _ api.Event[discordgo.GuildBanAdd] = (*GuildBanAddEvent)(nil)
 
 // GuildMemberAddEvent handles new members joining the guild.
 type GuildMemberAddEvent struct {
-	logger zerolog.Logger
-	client *discordgo.Session
+	logger  zerolog.Logger
+	client  *discordgo.Session
 	service *Service
 }
 
 func NewGuildMemberAddEvent(parent zerolog.Logger, client *discordgo.Session, service *Service) *GuildMemberAddEvent {
 	return &GuildMemberAddEvent{
-		logger: parent.With().Str("event", "guild-member-add").Logger(),
-		client: client,
+		logger:  parent.With().Str("event", "guild-member-add").Logger(),
+		client:  client,
 		service: service,
 	}
 }
 
 func (e *GuildMemberAddEvent) Data() api.EventData {
 	return api.EventData{
-		Name:   "whitelist-guild-member-add",
-		Once:   false,
+		Name: "whitelist-guild-member-add",
+		Once: false,
 	}
 }
 

@@ -4,9 +4,9 @@ import (
 	"fmt"
 
 	"github.com/DownloadableFox/twotto-v2/internal/api"
-	"github.com/bwmarrin/discordgo"
 	"github.com/DownloadableFox/twotto-v2/internal/modules/core/middlewares"
 	"github.com/DownloadableFox/twotto-v2/internal/modules/permissions"
+	"github.com/bwmarrin/discordgo"
 	"github.com/rs/zerolog"
 	"gorm.io/gorm"
 )

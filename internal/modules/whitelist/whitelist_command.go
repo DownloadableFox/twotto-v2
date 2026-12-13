@@ -7,10 +7,12 @@ import (
 
 	"github.com/DownloadableFox/twotto-v2/internal/api"
 	"github.com/bwmarrin/discordgo"
+	"github.com/DownloadableFox/twotto-v2/internal/modules/permissions"
 	"github.com/rs/zerolog"
 )
 
 var _ api.Command = (*WhitelistCommand)(nil)
+var _ permissions.CommandWithPermissions = (*WhitelistCommand)(nil)
 
 type WhitelistCommand struct {
 	logger  zerolog.Logger
@@ -25,12 +27,9 @@ func NewWhitelistCommand(service *Service, parent zerolog.Logger) *WhitelistComm
 }
 
 func (w *WhitelistCommand) Data() discordgo.ApplicationCommand {
-	admin := int64(discordgo.PermissionAdministrator)
-
 	return discordgo.ApplicationCommand{
-		Name:                     "whitelist",
-		Description:              "Manage the whitelist for the bot.",
-		DefaultMemberPermissions: &admin,
+		Name:        "whitelist",
+		Description: "Manage the whitelist for the bot.",
 		Options: []*discordgo.ApplicationCommandOption{
 			{
 				Name:        "add",
@@ -128,6 +127,10 @@ func (w *WhitelistCommand) Data() discordgo.ApplicationCommand {
 			},
 		},
 	}
+}
+
+func (*WhitelistCommand) PermissionRequired() []string {
+	return []string{"whitelist.*"}
 }
 
 func (w *WhitelistCommand) Execute(c context.Context, s *discordgo.Session, i *discordgo.InteractionCreate) error {

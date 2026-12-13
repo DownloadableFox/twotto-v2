@@ -9,16 +9,16 @@ import (
 	"gorm.io/gorm"
 )
 
-// newRepos bundles all repository instances for reuse between Events() and Commands().
-type repos struct {
-	settings    settingsRepo
-	messages    msgRepo
-	contents    contentRepo
-	attachments attachmentRepo
+// newLedgerRepos bundles all repository instances for reuse between Events() and Commands().
+type ledgerRepos struct {
+	settings    ledgerSettingsRepo
+	messages    ledgerMsgRepo
+	contents    ledgerContentRepo
+	attachments ledgerAttachmentRepo
 }
 
-func newRepos(db *gorm.DB) repos {
-	return repos{
+func newLedgerRepos(db *gorm.DB) ledgerRepos {
+	return ledgerRepos{
 		settings:    NewSettingsRepo(db),
 		messages:    NewMsgRepo(db),
 		contents:    NewContentRepo(db),

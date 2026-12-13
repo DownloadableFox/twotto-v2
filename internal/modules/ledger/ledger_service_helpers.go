@@ -12,7 +12,7 @@ import (
 
 // ── Message / content persistence helpers ─────────────────────
 
-func storeMessageAndContent(messages msgRepo, contents contentRepo, ctx context.Context, msg *discordgo.Message) {
+func storeMessageAndContent(messages ledgerMsgRepo, contents ledgerContentRepo, ctx context.Context, msg *discordgo.Message) {
 	m := &Message{
 		MessageID: msg.ID,
 		GuildID:   msg.GuildID,
@@ -45,7 +45,7 @@ func sanitizeContent(raw string) string {
 
 // ── Attachment helpers ────────────────────────────────────────
 
-func storeAttachments(httpClient *http.Client, repo attachmentRepo, ctx context.Context,
+func storeAttachments(httpClient *http.Client, repo ledgerAttachmentRepo, ctx context.Context,
 	msg *discordgo.Message, maxBytes int) {
 
 	for _, att := range msg.Attachments {

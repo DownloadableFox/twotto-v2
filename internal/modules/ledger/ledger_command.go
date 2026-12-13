@@ -6,14 +6,12 @@ import (
 
 	"github.com/bwmarrin/discordgo"
 	"github.com/DownloadableFox/twotto-v2/internal/api"
+	"github.com/DownloadableFox/twotto-v2/internal/modules/permissions"
 	"github.com/rs/zerolog"
 )
 
-// permissionAdmin is a shared pointer value so the compiler can optimise away
-// repeated allocations when the command struct is serialised by discordgo.
-var permissionAdmin *int64 = func() *int64 { p := int64(discordgo.PermissionAdministrator); return &p }()
-
 var _ api.Command = (*LedgerCommand)(nil)
+var _ permissions.CommandWithPermissions = (*LedgerCommand)(nil)
 
 type LedgerCommand struct {
 	logger  zerolog.Logger
@@ -29,15 +27,18 @@ func NewLedgerCommand(service *Service, parent zerolog.Logger) *LedgerCommand {
 
 func (c *LedgerCommand) Data() discordgo.ApplicationCommand {
 	return discordgo.ApplicationCommand{
-		Name:                     "ledger",
-		Description:              "Manage the message ledger / logging system.",
-		DefaultMemberPermissions: permissionAdmin,
+		Name:        "ledger",
+		Description: "Manage the message ledger / logging system.",
 		Options: []*discordgo.ApplicationCommandOption{
 			commandEnable,
 			commandDisable,
 			commandStatus,
 		},
 	}
+}
+
+func (*LedgerCommand) PermissionRequired() []string {
+	return []string{"ledger.*"}
 }
 
 // ── Sub-command definitions ───────────────────────────────────

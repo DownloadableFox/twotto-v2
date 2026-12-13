@@ -10,46 +10,46 @@ import (
 
 // ── Event types ───────────────────────────────────────────────
 
-type OnMessageCreateEvent struct {
+type LedgerOnMessageCreateEvent struct {
 	logger  zerolog.Logger
 	service *Service
 }
 
-func NewOnMessageCreateEvent(logger zerolog.Logger, service *Service) *OnMessageCreateEvent {
-	return &OnMessageCreateEvent{
+func NewLedgerOnMessageCreateEvent(logger zerolog.Logger, service *Service) *LedgerOnMessageCreateEvent {
+	return &LedgerOnMessageCreateEvent{
 		logger:  logger.With().Str("event", "message-create").Logger(),
 		service: service,
 	}
 }
 
-func (e *OnMessageCreateEvent) Data() api.EventData {
+func (e *LedgerOnMessageCreateEvent) Data() api.EventData {
 	return api.EventData{Name: "ledger-message-create"}
 }
 
-func (e *OnMessageCreateEvent) Execute(c context.Context, s *discordgo.Session, m *discordgo.MessageCreate) error {
+func (e *LedgerOnMessageCreateEvent) Execute(c context.Context, s *discordgo.Session, m *discordgo.MessageCreate) error {
 	e.service.OnMessageCreate(c, s, m)
 	return nil
 }
 
 // ── MessageEditEvent ──────────────────────────────────────────
 
-type OnMessageEditEvent struct {
+type LedgerOnMessageEditEvent struct {
 	logger  zerolog.Logger
 	service *Service
 }
 
-func NewOnMessageEditEvent(logger zerolog.Logger, service *Service) *OnMessageEditEvent {
-	return &OnMessageEditEvent{
+func NewLedgerOnMessageEditEvent(logger zerolog.Logger, service *Service) *LedgerOnMessageEditEvent {
+	return &LedgerOnMessageEditEvent{
 		logger:  logger.With().Str("event", "message-edit").Logger(),
 		service: service,
 	}
 }
 
-func (e *OnMessageEditEvent) Data() api.EventData {
+func (e *LedgerOnMessageEditEvent) Data() api.EventData {
 	return api.EventData{Name: "ledger-message-edit"}
 }
 
-func (e *OnMessageEditEvent) Execute(c context.Context, s *discordgo.Session, m *discordgo.MessageUpdate) error {
+func (e *LedgerOnMessageEditEvent) Execute(c context.Context, s *discordgo.Session, m *discordgo.MessageUpdate) error {
 	if m.Author == nil || m.Author.Bot {
 		return nil
 	}
@@ -59,46 +59,46 @@ func (e *OnMessageEditEvent) Execute(c context.Context, s *discordgo.Session, m 
 
 // ── MessageDeleteEvent ────────────────────────────────────────
 
-type OnMessageDeleteEvent struct {
+type LedgerOnMessageDeleteEvent struct {
 	logger  zerolog.Logger
 	service *Service
 }
 
-func NewOnMessageDeleteEvent(logger zerolog.Logger, service *Service) *OnMessageDeleteEvent {
-	return &OnMessageDeleteEvent{
+func NewLedgerOnMessageDeleteEvent(logger zerolog.Logger, service *Service) *LedgerOnMessageDeleteEvent {
+	return &LedgerOnMessageDeleteEvent{
 		logger:  logger.With().Str("event", "message-delete").Logger(),
 		service: service,
 	}
 }
 
-func (e *OnMessageDeleteEvent) Data() api.EventData {
+func (e *LedgerOnMessageDeleteEvent) Data() api.EventData {
 	return api.EventData{Name: "ledger-message-delete"}
 }
 
-func (e *OnMessageDeleteEvent) Execute(c context.Context, s *discordgo.Session, m *discordgo.MessageDelete) error {
+func (e *LedgerOnMessageDeleteEvent) Execute(c context.Context, s *discordgo.Session, m *discordgo.MessageDelete) error {
 	e.service.OnMessageDelete(c, s, m)
 	return nil
 }
 
 // ── MessageDeleteBulkEvent ────────────────────────────────────
 
-type OnMessageDeleteBulkEvent struct {
+type LedgerOnMessageDeleteBulkEvent struct {
 	logger  zerolog.Logger
 	service *Service
 }
 
-func NewOnMessageDeleteBulkEvent(logger zerolog.Logger, service *Service) *OnMessageDeleteBulkEvent {
-	return &OnMessageDeleteBulkEvent{
+func NewLedgerOnMessageDeleteBulkEvent(logger zerolog.Logger, service *Service) *LedgerOnMessageDeleteBulkEvent {
+	return &LedgerOnMessageDeleteBulkEvent{
 		logger:  logger.With().Str("event", "message-delete-bulk").Logger(),
 		service: service,
 	}
 }
 
-func (e *OnMessageDeleteBulkEvent) Data() api.EventData {
+func (e *LedgerOnMessageDeleteBulkEvent) Data() api.EventData {
 	return api.EventData{Name: "ledger-message-delete-bulk"}
 }
 
-func (e *OnMessageDeleteBulkEvent) Execute(c context.Context, s *discordgo.Session, m *discordgo.MessageDeleteBulk) error {
+func (e *LedgerOnMessageDeleteBulkEvent) Execute(c context.Context, s *discordgo.Session, m *discordgo.MessageDeleteBulk) error {
 	// Bulk deletes only provide message IDs; we mark each one as deleted.
 	for _, msgID := range m.Messages {
 		e.service.messages.MarkAsDeleted(c, msgID)

@@ -9,25 +9,25 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
-type settingsRepo interface {
+type ledgerSettingsRepo interface {
 	GetOrCreate(ctx context.Context, guildID string) (*Settings, error)
 	EnabledOnly(ctx context.Context, guildID string, enabled bool) error
 	LogChannelOnly(ctx context.Context, guildID string, chID string) error
 }
 
-type msgRepo interface {
+type ledgerMsgRepo interface {
 	Upsert(ctx context.Context, msg *Message) error
 	MarkAsDeleted(ctx context.Context, messageID string) error
 	MarkAsEdited(ctx context.Context, messageID string) error
 	LastMessage(ctx context.Context, guildID string) (*Message, error)
 }
 
-type contentRepo interface {
+type ledgerContentRepo interface {
 	Append(ctx context.Context, msgID, text string) error
 	Latest(ctx context.Context, msgID string) (*Content, error)
 }
 
-type attachmentRepo interface {
+type ledgerAttachmentRepo interface {
 	Append(ctx context.Context, att *Attachment) error
 	ByMessage(ctx context.Context, msgID string) ([]*Attachment, error)
 }
@@ -35,17 +35,17 @@ type attachmentRepo interface {
 // Service implements the core logging logic across the three event types
 // (create, edit, delete) plus the command-facing enable/disable operations.
 type Service struct {
-	settings     settingsRepo
-	messages     msgRepo
-	contents     contentRepo
-	attachments  attachmentRepo
+	settings     ledgerSettingsRepo
+	messages     ledgerMsgRepo
+	contents     ledgerContentRepo
+	attachments  ledgerAttachmentRepo
 	client       *discordgo.Session
 	httpClient   *http.Client
 	maxBlobBytes int
 }
 
-func NewService(settings settingsRepo, messages msgRepo, contents contentRepo,
-	attachments attachmentRepo, client *discordgo.Session) *Service {
+func NewService(settings ledgerSettingsRepo, messages ledgerMsgRepo, contents ledgerContentRepo,
+	attachments ledgerAttachmentRepo, client *discordgo.Session) *Service {
 	return &Service{
 		settings:     settings,
 		messages:     messages,

@@ -3,6 +3,7 @@ package whitelist
 import (
 	"github.com/DownloadableFox/twotto-v2/internal/api"
 	"github.com/DownloadableFox/twotto-v2/internal/modules/core/middlewares"
+	"github.com/DownloadableFox/twotto-v2/internal/modules/permissions"
 	"github.com/bwmarrin/discordgo"
 	"github.com/rs/zerolog"
 	"gorm.io/gorm"
@@ -52,6 +53,7 @@ func (m *WhitelistModule) Commands() ([]api.CommandStack, error) {
 
 	cmdMiddlewares := []api.CommandMiddleware{
 		middlewares.NewRecoverMiddleware(m.Logger),
+		permissions.NewPermissionMiddleware(m.Logger, permissions.NewPermissionService(permissions.NewPermissionRepository(m.DB))),
 	}
 
 	return []api.CommandStack{

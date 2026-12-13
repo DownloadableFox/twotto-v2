@@ -34,13 +34,43 @@ func (p *PermissionMiddleware) Handle(command api.Command, next api.CommandExecu
 	return func(c context.Context, s *discordgo.Session, i *discordgo.InteractionCreate) error {
 		commandWithPermissions, ok := command.(CommandWithPermissions)
 		if !ok {
-			// The command has no specified permissions required
-			// therfore we may just skip
 			return next(c, s, i)
 		}
 
+		userID := ""
+		if i.User != nil {
+			userID = i.User.ID
+		} else if i.Member != nil {
+			userID = i.Member.User.ID
+		}
+
+		// Guard against nil member (e.g., DM usage or missing GuildMembers intent)
+		if i.Member == nil {
+			p.logger.Debug().Str("user_id", userID).Str("command", command.Data().Name).Msg("Member is nil, denying command")
+			errEmbed := &discordgo.MessageEmbed{
+				Title:       "Unauthorized!",
+				Color:       api.ColorError,
+				Description: "You don't have permission to use this command.\nPlease notify **Luda** if you believe this is a mistake.",
+			}
+			response := &discordgo.InteractionResponse{
+				Type: discordgo.InteractionResponseChannelMessageWithSource,
+				Data: &discordgo.InteractionResponseData{
+					Flags:  discordgo.MessageFlagsEphemeral,
+					Embeds: []*discordgo.MessageEmbed{errEmbed},
+				},
+			}
+
+			if err := s.InteractionRespond(i.Interaction, response); err != nil {
+				p.logger.Error().Err(err).Msg("Failed to respond to interaction")
+			}
+
+			return nil
+		}
+
+		roles := i.Member.Roles
+
 		// If the member is an admin, they basically skip all permission checks
-		for _, roleID := range i.Member.Roles {
+		for _, roleID := range roles {
 			role, err := s.State.Role(i.GuildID, roleID)
 			if err != nil {
 				return err
@@ -54,13 +84,32 @@ func (p *PermissionMiddleware) Handle(command api.Command, next api.CommandExecu
 
 		// We go over all perms making sure that the user has it :3
 		for _, permission := range commandWithPermissions.PermissionRequired() {
-			hasPermission, err := p.service.Has(c, i.GuildID, i.Member.Roles, permission)
+			hasPermission, err := p.service.Has(c, i.GuildID, roles, permission)
 			if err != nil {
-				return err
+				p.logger.Error().Err(err).Str("user_id", userID).Msg("Failed to check permission")
+				continue
 			}
 
 			if !hasPermission {
-				return fmt.Errorf("%w: %q", ErrMemberMissingPerms, permission)
+				p.logger.Debug().Str("user_id", userID).Str("command", command.Data().Name).Str("perm", permission).Msg("User missing required permission")
+				errEmbed := &discordgo.MessageEmbed{
+					Title:       "Unauthorized!",
+					Color:       api.ColorError,
+					Description: fmt.Sprintf("You don't have the required permission `%s`.\nPlease notify **Luda** if you believe this is a mistake.", permission),
+				}
+				response := &discordgo.InteractionResponse{
+					Type: discordgo.InteractionResponseChannelMessageWithSource,
+					Data: &discordgo.InteractionResponseData{
+						Flags:  discordgo.MessageFlagsEphemeral,
+						Embeds: []*discordgo.MessageEmbed{errEmbed},
+					},
+				}
+
+				if rerr := s.InteractionRespond(i.Interaction, response); rerr != nil {
+					p.logger.Error().Err(rerr).Msg("Failed to respond to interaction")
+				}
+
+				return nil
 			}
 		}
 

@@ -41,7 +41,7 @@ func main() {
 	}
 
 	// Set the bot's presence
-	client.Identify.Intents = discordgo.IntentsGuilds | discordgo.IntentsGuildMessages | discordgo.IntentsGuildMessageReactions
+	client.Identify.Intents = discordgo.IntentsGuilds | discordgo.IntentsGuildMessages | discordgo.IntentsGuildMessageReactions | discordgo.IntentsGuildMembers
 	client.StateEnabled = true
 	client.Compress = true
 
@@ -70,7 +70,7 @@ func main() {
 		core.NewCoreModule(log.Logger),
 		permissions.NewPermissionsModule(log.Logger, db),
 		yiff.NewYiffModule(log.Logger),
-		); err != nil {
+	); err != nil {
 		log.Fatal().Err(err).Msg("Failed to register module!")
 	}
 

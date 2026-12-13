@@ -7,6 +7,7 @@ import (
 
 type Config struct {
 	BotToken string `json:"bot_token"`
+	DB       string `json:"db"`
 	Colors   struct {
 		Info    int `json:"info"`
 		Result  int `json:"result"`

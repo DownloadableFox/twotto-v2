@@ -8,8 +8,6 @@ import (
 	"github.com/rs/zerolog"
 )
 
-// ── Event types ───────────────────────────────────────────────
-
 type LedgerOnMessageCreateEvent struct {
 	logger  zerolog.Logger
 	service *Service
@@ -30,8 +28,6 @@ func (e *LedgerOnMessageCreateEvent) Execute(c context.Context, s *discordgo.Ses
 	e.service.OnMessageCreate(c, s, m)
 	return nil
 }
-
-// ── MessageEditEvent ──────────────────────────────────────────
 
 type LedgerOnMessageEditEvent struct {
 	logger  zerolog.Logger
@@ -57,8 +53,6 @@ func (e *LedgerOnMessageEditEvent) Execute(c context.Context, s *discordgo.Sessi
 	return nil
 }
 
-// ── MessageDeleteEvent ────────────────────────────────────────
-
 type LedgerOnMessageDeleteEvent struct {
 	logger  zerolog.Logger
 	service *Service
@@ -79,8 +73,6 @@ func (e *LedgerOnMessageDeleteEvent) Execute(c context.Context, s *discordgo.Ses
 	e.service.OnMessageDelete(c, s, m)
 	return nil
 }
-
-// ── MessageDeleteBulkEvent ────────────────────────────────────
 
 type LedgerOnMessageDeleteBulkEvent struct {
 	logger  zerolog.Logger

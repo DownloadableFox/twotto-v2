@@ -9,8 +9,6 @@ import (
 	"github.com/DownloadableFox/twotto-v2/internal/api"
 )
 
-// ── Delete-embed construction & dispatch ──────────────────────
-
 func (svc *Service) sendDeleteEmbed(ctx context.Context, guildID, channelID, messageID string, content string, fullMsg *discordgo.Message) {
 	logChannel := svc.GetLogChannel(ctx, guildID)
 	if logChannel == "" {
@@ -90,8 +88,6 @@ func mentionUser(id string) string { return "<@" + id + ">" }
 func field(name, value string) *discordgo.MessageEmbedField {
 	return &discordgo.MessageEmbedField{Name: name, Value: value}
 }
-
-// ── Edit-embed construction & dispatch ────────────────────────
 
 func (svc *Service) sendEditEmbed(ctx context.Context, guildID, channelID, messageID string, prevContent, newContent string, author *discordgo.User, createdUnix int64) {
 	logChannel := svc.GetLogChannel(ctx, guildID)

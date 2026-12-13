@@ -10,8 +10,6 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
-// ── Message / content persistence helpers ─────────────────────
-
 func storeMessageAndContent(messages ledgerMsgRepo, contents ledgerContentRepo, ctx context.Context, msg *discordgo.Message) {
 	m := &Message{
 		MessageID: msg.ID,
@@ -42,8 +40,6 @@ func sanitizeContent(raw string) string {
 	}
 	return text
 }
-
-// ── Attachment helpers ────────────────────────────────────────
 
 func storeAttachments(httpClient *http.Client, repo ledgerAttachmentRepo, ctx context.Context,
 	msg *discordgo.Message, maxBytes int) {

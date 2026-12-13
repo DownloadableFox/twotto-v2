@@ -26,8 +26,6 @@ func newLedgerRepos(db *gorm.DB) ledgerRepos {
 	}
 }
 
-// ── Slash-command option helpers ──────────────────────────────
-
 // getOptionChannelID extracts a channel ID from a list of application-command options.
 func getOptionChannelID(opts []*discordgo.ApplicationCommandInteractionDataOption, name string) (string, error) {
 	for _, o := range opts {
@@ -42,8 +40,6 @@ func getOptionChannelID(opts []*discordgo.ApplicationCommandInteractionDataOptio
 	}
 	return "", fmt.Errorf("option %q not found", name)
 }
-
-// ── Interaction-response helpers ──────────────────────────────
 
 // replySuccess sends an ephemeral success embed to a deferred interaction.
 func replySuccess(i *discordgo.InteractionCreate, s *discordgo.Session, desc string) error {

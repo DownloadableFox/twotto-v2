@@ -41,8 +41,6 @@ func (*LedgerCommand) PermissionRequired() []string {
 	return []string{"ledger.*"}
 }
 
-// ── Sub-command definitions ───────────────────────────────────
-
 var commandEnable = &discordgo.ApplicationCommandOption{
 	Name:        "enable",
 	Description: "Enable message logging. Requires an existing log channel.",
@@ -69,8 +67,6 @@ var commandStatus = &discordgo.ApplicationCommandOption{
 	Type:        discordgo.ApplicationCommandOptionSubCommand,
 }
 
-// ── Execute routing ───────────────────────────────────────────
-
 func (c *LedgerCommand) Execute(ctx context.Context, s *discordgo.Session, i *discordgo.InteractionCreate) error {
 	if err := s.InteractionRespond(i.Interaction, &discordgo.InteractionResponse{
 		Type: discordgo.InteractionResponseDeferredChannelMessageWithSource,
@@ -91,8 +87,6 @@ func (c *LedgerCommand) Execute(ctx context.Context, s *discordgo.Session, i *di
 		return fmt.Errorf("unknown subcommand: %s", data.Options[0].Name)
 	}
 }
-
-// ── Command handlers ──────────────────────────────────────────
 
 func (c *LedgerCommand) handleEnable(sess *discordgo.Session, i *discordgo.InteractionCreate, opts []*discordgo.ApplicationCommandInteractionDataOption) error {
 	chID, err := getOptionChannelID(opts, "channel")

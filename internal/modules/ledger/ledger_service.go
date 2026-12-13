@@ -57,8 +57,6 @@ func NewService(settings ledgerSettingsRepo, messages ledgerMsgRepo, contents le
 	}
 }
 
-// ── Config helpers ────────────────────────────────────────────
-
 // IsEnabled returns whether ledger logging is active for the given guild.
 func (svc *Service) IsEnabled(ctx context.Context, guildID string) bool {
 	set, err := svc.settings.GetOrCreate(ctx, guildID)
@@ -89,8 +87,6 @@ func (svc *Service) SetLogChannel(ctx context.Context, guildID string, chID stri
 	return svc.settings.LogChannelOnly(ctx, guildID, chID)
 }
 
-// ── Event handlers ────────────────────────────────────────────
-
 // OnMessageCreate processes incoming message-create events. Messages from bots
 // are silently ignored.
 func (svc *Service) OnMessageCreate(c context.Context, s *discordgo.Session, m *discordgo.MessageCreate) {
@@ -115,8 +111,6 @@ func (svc *Service) OnMessageDeleteBulk(c context.Context, s *discordgo.Session,
 		svc.messages.MarkAsDeleted(c, msgID)
 	}
 }
-
-// ── Internal helpers ──────────────────────────────────────────
 
 func (svc *Service) shouldLog(ctx context.Context, guildID string) bool {
 	if guildID == "" {

@@ -50,8 +50,6 @@ func (r *LedgerSettingsRepo) LogChannelOnly(ctx context.Context, guildID string,
 
 func isNotFound(err error) bool { return err == gorm.ErrRecordNotFound }
 
-// ──────────────────────────────────────────
-
 // LedgerMsgRepo handles persistence of message records.
 type LedgerMsgRepo struct {
 	db *gorm.DB
@@ -138,8 +136,6 @@ func parseUnix(s string) (int64, error) {
 	return t.Unix(), nil
 }
 
-// ──────────────────────────────────────────
-
 // LedgerContentRepo handles persistence of message content snapshots.
 type LedgerContentRepo struct {
 	db *gorm.DB
@@ -204,8 +200,6 @@ func (r *LedgerContentRepo) RangeByGuild(ctx context.Context, guildID string) (m
 	}
 	return minTime, maxTime, nil
 }
-
-// ──────────────────────────────────────────
 
 // LedgerAttachmentRepo handles persistence of message attachments (files/images).
 type LedgerAttachmentRepo struct {

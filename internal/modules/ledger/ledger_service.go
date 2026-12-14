@@ -194,7 +194,6 @@ func (svc *Service) handleMessageDelete(c context.Context, guildID, channelID, m
 		},
 	}
 
-	if _, err := svc.client.ChannelMessageSendEmbed(logChannel, embed); err != nil {
-		logError("send delete embed", err)
-	}
+	files := svc.buildAttachmentFiles(c, messageID)
+	svc.renderEmbed(c, logChannel, embed, files)
 }

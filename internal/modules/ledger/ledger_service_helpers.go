@@ -18,7 +18,7 @@ func storeMessageAndContent(messages ledgerMsgRepo, contents ledgerContentRepo, 
 		UserID:    msg.Author.ID,
 	}
 
-	if err := messages.Upsert(ctx, m); err != nil {
+	if err := messages.CreateMessage(ctx, m); err != nil {
 		logError("store message", err, "message_id", msg.ID)
 		return
 	}
@@ -76,11 +76,9 @@ func isValidAttachment(att *discordgo.MessageAttachment) bool {
 	if att == nil || att.URL == "" {
 		return false
 	}
-	// Skip spoiler images until further notice.
 	if strings.HasPrefix(att.Filename, "SPOILER_") {
 		return false
 	}
-	// Only store when size is non-zero (Discord may omit size for remote embeds).
 	return att.Size > 0
 }
 

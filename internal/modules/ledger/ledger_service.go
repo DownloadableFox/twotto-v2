@@ -2,9 +2,11 @@ package ledger
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"time"
 
+	"github.com/DownloadableFox/twotto-v2/internal/api"
 	"github.com/bwmarrin/discordgo"
 	"github.com/rs/zerolog/log"
 )
@@ -16,7 +18,9 @@ type ledgerSettingsRepo interface {
 }
 
 type ledgerMsgRepo interface {
-	Upsert(ctx context.Context, msg *Message) error
+	CreateMessage(ctx context.Context, msg *Message) error
+	UpdateMessageFlags(ctx context.Context, messageID string, isDeleted, isEdited bool) error
+	GetMessage(ctx context.Context, messageID string) (*Message, error)
 	MarkAsDeleted(ctx context.Context, messageID string) error
 	MarkAsEdited(ctx context.Context, messageID string) error
 	LastMessage(ctx context.Context, guildID string) (*Message, error)
@@ -53,11 +57,10 @@ func NewService(settings ledgerSettingsRepo, messages ledgerMsgRepo, contents le
 		attachments:  attachments,
 		client:       client,
 		httpClient:   &http.Client{Timeout: 15 * time.Second},
-		maxBlobBytes: 6 * 1024 * 1024, // 6 MB per attached file
+		maxBlobBytes: 6 * 1024 * 1024,
 	}
 }
 
-// IsEnabled returns whether ledger logging is active for the given guild.
 func (svc *Service) IsEnabled(ctx context.Context, guildID string) bool {
 	set, err := svc.settings.GetOrCreate(ctx, guildID)
 	if err != nil {
@@ -67,12 +70,10 @@ func (svc *Service) IsEnabled(ctx context.Context, guildID string) bool {
 	return set.Enabled
 }
 
-// SetEnabled toggles ledger logging on/off for a guild.
 func (svc *Service) SetEnabled(ctx context.Context, guildID string, enabled bool) error {
 	return svc.settings.EnabledOnly(ctx, guildID, enabled)
 }
 
-// GetLogChannel returns the configured log channel ID, or empty string if none.
 func (svc *Service) GetLogChannel(ctx context.Context, guildID string) string {
 	set, err := svc.settings.GetOrCreate(ctx, guildID)
 	if err != nil {
@@ -82,30 +83,22 @@ func (svc *Service) GetLogChannel(ctx context.Context, guildID string) string {
 	return set.LogChannel
 }
 
-// SetLogChannel sets the target channel for log embeds.
 func (svc *Service) SetLogChannel(ctx context.Context, guildID string, chID string) error {
 	return svc.settings.LogChannelOnly(ctx, guildID, chID)
 }
 
-// OnMessageCreate processes incoming message-create events. Messages from bots
-// are silently ignored.
 func (svc *Service) OnMessageCreate(c context.Context, s *discordgo.Session, m *discordgo.MessageCreate) {
 	svc.handleMessageCreate(c, m.Message)
 }
 
-// OnMessageEdit processes incoming message-edit events. All author/bot/content
-// guards live in the event handler so this method can delegate directly.
 func (svc *Service) OnMessageEdit(c context.Context, s *discordgo.Session, m *discordgo.MessageUpdate) {
 	svc.handleMessageEdit(c, m.Message)
 }
 
-// OnMessageDelete processes soft-delete events (author / content may be missing
-// depending on intents).
 func (svc *Service) OnMessageDelete(c context.Context, s *discordgo.Session, m *discordgo.MessageDelete) {
-	svc.handleMessageDelete(c, nil, m.GuildID, m.ChannelID, m.ID)
+	svc.handleMessageDelete(c, m.GuildID, m.ChannelID, m.ID)
 }
 
-// OnMessageDeleteBulk processes bulk-delete events carrying full message data.
 func (svc *Service) OnMessageDeleteBulk(c context.Context, s *discordgo.Session, m *discordgo.MessageDeleteBulk) {
 	for _, msgID := range m.Messages {
 		svc.messages.MarkAsDeleted(c, msgID)
@@ -138,20 +131,70 @@ func (svc *Service) handleMessageEdit(c context.Context, msg *discordgo.Message)
 		prevContent = latest.Text
 	}
 
-	svc.messages.MarkAsEdited(c, msg.ID)
+	svc.messages.UpdateMessageFlags(c, msg.ID, false, true)
 	svc.contents.Append(c, msg.ID, msg.Content)
 	storeAttachments(svc.httpClient, svc.attachments, c, msg, svc.maxBlobBytes)
 
 	svc.sendEditEmbed(c, msg.GuildID, msg.ChannelID, msg.ID, prevContent, msg.Content, msg.Author, msg.Timestamp.Unix())
 }
 
-func (svc *Service) handleMessageDelete(c context.Context, msg *discordgo.Message, guildID, channelID, messageID string) {
+func (svc *Service) handleMessageDelete(c context.Context, guildID, channelID, messageID string) {
 	if !svc.shouldLog(c, guildID) {
 		return
 	}
 
-	content := extractContentText(msg)
-	svc.messages.MarkAsDeleted(c, messageID)
+	msgRecord, err := svc.messages.GetMessage(c, messageID)
+	if err != nil {
+		logError("get deleted message", err, "message_id", messageID)
+		return
+	}
 
-	svc.sendDeleteEmbed(c, guildID, channelID, messageID, content, msg)
+	var lastContent string
+	if latest, err := svc.contents.Latest(c, messageID); err == nil && latest != nil {
+		lastContent = latest.Text
+	}
+
+	// Get log channel
+	logChannel := svc.GetLogChannel(c, guildID)
+	if logChannel == "" {
+		log.Debug().Msgf("[Ledger] Guild %s has logging enabled but no log channel set", guildID)
+		return
+	}
+
+	svc.messages.UpdateMessageFlags(c, messageID, true, false)
+
+	footer := fmt.Sprintf("%s • %s", messageID, msgRecord.CreatedAt.Format("01/02/2006, 3:04:05 PM"))
+
+	url := fmt.Sprintf("https://discord.com/channels/%s/%s/%s", guildID, channelID, messageID)
+
+	userMention := ""
+	userIdString := ""
+	if msgRecord.UserID != "" {
+		if discordUser, err := svc.client.User(msgRecord.UserID); err == nil && discordUser != nil {
+			userMention = discordUser.Mention()
+			userIdString = fmt.Sprintf("`%s` /\n `%s`", discordUser.ID, discordUser.String())
+		} else {
+			userMention = mentionUser(msgRecord.UserID)
+			userIdString = msgRecord.UserID
+		}
+	}
+
+	embed := &discordgo.MessageEmbed{
+		Title: "Message Deleted",
+		Color: api.ColorError,
+		Fields: []*discordgo.MessageEmbedField{
+			{Name: "Content", Value: lastContent},
+			{Name: "URL", Value: url},
+			{Name: "Author Mention", Value: userMention, Inline: true},
+			{Name: "Author ID/Tag", Value: userIdString, Inline: true},
+			{Name: "Channel", Value: "<#" + channelID + ">", Inline: true},
+		},
+		Footer: &discordgo.MessageEmbedFooter{
+			Text: footer,
+		},
+	}
+
+	if _, err := svc.client.ChannelMessageSendEmbed(logChannel, embed); err != nil {
+		logError("send delete embed", err)
+	}
 }

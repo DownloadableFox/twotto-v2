@@ -17,8 +17,8 @@ func (*Settings) TableName() string { return "ledger_settings" }
 // Message tracks a Discord message in the ledger.
 type Message struct {
 	gorm.Model
-	MessageID string `gorm:"size:20;not null;uniqueIndex:idx_msg_unique,guild:priority:1"`
-	GuildID   string `gorm:"size:20;index;uniqueIndex:idx_msg_unique,guild:priority:1"`
+	MessageID string `gorm:"size:20;not null;uniqueIndex"`
+	GuildID   string `gorm:"size:20;index"`
 	ChannelID string `gorm:"size:20;index"`
 	UserID    string `gorm:"size:20;index"`
 	IsDeleted bool   `gorm:"default:false;index"`

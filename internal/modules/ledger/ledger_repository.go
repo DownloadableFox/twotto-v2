@@ -5,7 +5,6 @@ import (
 	"time"
 
 	"gorm.io/gorm"
-	"gorm.io/gorm/clause"
 )
 
 // LedgerSettingsRepo handles persistence of per-guild ledger settings.
@@ -57,12 +56,44 @@ type LedgerMsgRepo struct {
 
 func NewMsgRepo(db *gorm.DB) *LedgerMsgRepo { return &LedgerMsgRepo{db: db} }
 
-// Upsert creates a new record or sets IsDeleted/IsEdited on update.
-func (r *LedgerMsgRepo) Upsert(ctx context.Context, msg *Message) error {
-	return r.db.WithContext(ctx).Clauses(clause.OnConflict{
-		Columns:   []clause.Column{{Name: "message_id"}},
-		DoUpdates: clause.AssignmentColumns([]string{"is_deleted", "is_edited"}),
-	}).Create(msg).Error
+// CreateMessage inserts a new message record. If the message already exists,
+// it upserts the flags (is_deleted / is_edited).
+func (r *LedgerMsgRepo) CreateMessage(ctx context.Context, msg *Message) error {
+	var existing Message
+	db := r.db.WithContext(ctx).Where("message_id = ?", msg.MessageID).First(&existing)
+	if db.Error == nil {
+		// Already tracked – just set flags if we're marking it as deleted or edited.
+		return r.db.WithContext(ctx).Model(&Message{}).Where("message_id = ?", msg.MessageID).Updates(
+			map[string]interface{}{
+				"is_deleted": msg.IsDeleted,
+				"is_edited":  msg.IsEdited,
+			},
+		).Error
+	}
+	if !isNotFound(db.Error) {
+		return db.Error
+	}
+	// New message – insert it.
+	return r.db.WithContext(ctx).Create(msg).Error
+}
+
+// UpdateMessageFlags atomically sets IsDeleted and/or IsEdited.
+func (r *LedgerMsgRepo) UpdateMessageFlags(ctx context.Context, messageID string, isDeleted, isEdited bool) error {
+	updates := map[string]interface{}{}
+	if isDeleted {
+		updates["is_deleted"] = true
+	}
+	if isEdited {
+		updates["is_edited"] = true
+	}
+	return r.db.WithContext(ctx).Model(&Message{}).Where("message_id = ?", messageID).Updates(updates).Error
+}
+
+// GetMessage retrieves a message record by its ID.
+func (r *LedgerMsgRepo) GetMessage(ctx context.Context, messageID string) (*Message, error) {
+	var m Message
+	err := r.db.WithContext(ctx).Where("message_id = ?", messageID).First(&m).Error
+	return &m, err
 }
 
 // MarkAsEdited marks a message as edited.

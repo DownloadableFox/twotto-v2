@@ -38,7 +38,7 @@ func (c *LedgerCommand) Data() discordgo.ApplicationCommand {
 }
 
 func (*LedgerCommand) PermissionRequired() []string {
-	return []string{"ledger.*"}
+	return []string{"ledger.command"}
 }
 
 var commandEnable = &discordgo.ApplicationCommandOption{

@@ -75,7 +75,7 @@ func main() {
 		permissions.NewPermissionsModule(log.Logger, db),
 		reaction_roles.NewReactionRoleModule(log.Logger, db, client),
 		whitelist.NewWhitelistModule(log.Logger, db, client),
-		yiff.NewYiffModule(log.Logger),
+		yiff.NewYiffModule(log.Logger, db),
 	); err != nil {
 		log.Fatal().Err(err).Msg("Failed to register module!")
 	}

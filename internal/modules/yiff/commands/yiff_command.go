@@ -7,12 +7,14 @@ import (
 	"time"
 
 	"github.com/DownloadableFox/twotto-v2/internal/api"
+	"github.com/DownloadableFox/twotto-v2/internal/modules/permissions"
 	"github.com/DownloadableFox/twotto-v2/internal/modules/yiff/services"
 	"github.com/bwmarrin/discordgo"
 	"github.com/rs/zerolog"
 )
 
 var _ api.Command = (*YiffCommand)(nil)
+var _ permissions.CommandWithPermissions = (*YiffCommand)(nil)
 
 var DMPermission bool = true
 var NSFW bool = true
@@ -81,6 +83,10 @@ func (y *YiffCommand) Data() discordgo.ApplicationCommand {
 			},
 		},
 	}
+}
+
+func (*YiffCommand) PermissionRequired() []string {
+	return []string{"yiff.command"}
 }
 
 func (y *YiffCommand) Execute(c context.Context, s *discordgo.Session, i *discordgo.InteractionCreate) error {

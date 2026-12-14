@@ -130,7 +130,7 @@ func (w *WhitelistCommand) Data() discordgo.ApplicationCommand {
 }
 
 func (*WhitelistCommand) PermissionRequired() []string {
-	return []string{"whitelist.*"}
+	return []string{"whitelist.command"}
 }
 
 func (w *WhitelistCommand) Execute(c context.Context, s *discordgo.Session, i *discordgo.InteractionCreate) error {

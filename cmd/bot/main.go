@@ -12,6 +12,7 @@ import (
 	"github.com/DownloadableFox/twotto-v2/internal/modules/core"
 	"github.com/DownloadableFox/twotto-v2/internal/modules/ledger"
 	"github.com/DownloadableFox/twotto-v2/internal/modules/permissions"
+	"github.com/DownloadableFox/twotto-v2/internal/modules/reaction_roles"
 	"github.com/DownloadableFox/twotto-v2/internal/modules/whitelist"
 	"github.com/DownloadableFox/twotto-v2/internal/modules/yiff"
 	"github.com/bwmarrin/discordgo"
@@ -72,6 +73,7 @@ func main() {
 		core.NewCoreModule(log.Logger),
 		ledger.NewLedgerModule(log.Logger, db, client),
 		permissions.NewPermissionsModule(log.Logger, db),
+		reaction_roles.NewReactionRoleModule(log.Logger, db, client),
 		whitelist.NewWhitelistModule(log.Logger, db, client),
 		yiff.NewYiffModule(log.Logger),
 	); err != nil {

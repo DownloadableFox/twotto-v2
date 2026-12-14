@@ -13,6 +13,7 @@ A modular Discord bot built with Go and [discordgo](https://github.com/bwmarrin/
   - [Reaction Roles](#reaction-roles)
   - [Whitelist](#whitelist)
   - [Yiff](#yiff)
+  - [Extras](#extras)
 - [Getting Started](#getting-started)
 - [Configuration](#configuration)
 - [Development](#development)
@@ -44,6 +45,7 @@ internal/api/                # Bot API layer
 internal/config/             # JSON-based config provider
 internal/modules/            # Feature modules
 ├── core/                    # Core utilities (ping, restart, error test, middlewares)
+├── extras/                  # Miscellaneous utility commands (say)
 ├── ledger/                  # Message logging / audit trail
 ├── permissions/             # Role-based permission system
 ├── reaction_roles/          # Reaction-role assignment
@@ -126,6 +128,16 @@ Dependencies:
 
 - Custom `IE621Service` abstracting the E621 API.
 - Scheduled task via `robfig/cron`.
+
+### Extras
+
+A home for miscellaneous utility commands.
+
+| Command     | Description                              | Permission                  |
+| ----------- | ---------------------------------------- | --------------------------- |
+| `/say`      | Send a message as the bot into any channel. | `extras.say.command` (admin) |
+
+Requires `extras.say.command` permission. Administrators can grant this to specific users via the `/permission` command.
 
 ## Getting Started
 

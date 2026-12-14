@@ -12,6 +12,7 @@ import (
 	"github.com/DownloadableFox/twotto-v2/internal/modules/core"
 	"github.com/DownloadableFox/twotto-v2/internal/modules/ledger"
 	"github.com/DownloadableFox/twotto-v2/internal/modules/permissions"
+	"github.com/DownloadableFox/twotto-v2/internal/modules/extras"
 	"github.com/DownloadableFox/twotto-v2/internal/modules/reaction_roles"
 	"github.com/DownloadableFox/twotto-v2/internal/modules/whitelist"
 	"github.com/DownloadableFox/twotto-v2/internal/modules/yiff"
@@ -71,6 +72,7 @@ func main() {
 	log.Info().Msg("Registering modules ...")
 	if err := moduleManager.RegisterModules(
 		core.NewCoreModule(log.Logger),
+		extras.NewExtrasModule(log.Logger, db),
 		ledger.NewLedgerModule(log.Logger, db, client),
 		permissions.NewPermissionsModule(log.Logger, db),
 		reaction_roles.NewReactionRoleModule(log.Logger, db, client),

@@ -33,11 +33,11 @@ func (m *ExtrasModule) Commands() ([]api.CommandStack, error) {
 	}
 
 	return []api.CommandStack{
-			api.CompileCommand(
-				NewSayCommand(m.Logger),
-				cmdMiddlewares...,
-			),
-		}, nil
+		api.CompileCommand(
+			NewSayCommand(m.Logger),
+			cmdMiddlewares...,
+		),
+	}, nil
 }
 
 func (m *ExtrasModule) Tasks() ([]api.TaskStack, error) {

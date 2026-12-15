@@ -14,6 +14,7 @@ A modular Discord bot built with Go and [discordgo](https://github.com/bwmarrin/
   - [Whitelist](#whitelist)
   - [Yiff](#yiff)
   - [Extras](#extras)
+  - [AutoKick](#autokick)
 - [Getting Started](#getting-started)
 - [Configuration](#configuration)
 - [Development](#development)
@@ -50,7 +51,8 @@ internal/modules/            # Feature modules
 ├── permissions/             # Role-based permission system
 ├── reaction_roles/          # Reaction-role assignment
 ├── whitelist/               # Server/member whitelisting
-└── yiff/                    # E621 integration (art retrieval + popular posts task)
+├── yiff/                    # E621 integration (art retrieval + popular posts task)
+└── autokick/                # Voice channel timeout management
 ```
 
 Each module implements `api.Module`:
@@ -139,6 +141,20 @@ A home for miscellaneous utility commands.
 
 Requires `extras.say.command` permission. Administrators can grant this to specific users via the `/permission` command.
 
+### AutoKick
+
+Manages voice channel timeouts — automatically kicks users from VC after a set duration and provides manual control commands.
+
+| Subcommand            | Description                                                      | Permission                |
+| --------------------- | ---------------------------------------------------------------- | ------------------------- |
+| `schedule [duration]` | Schedule a kick for yourself when in a VC. Defaults to 60m.     | Open (anyone)             |
+| `cancel`              | Cancel your pending scheduled kick.                              | Open (anyone)             |
+| `kick <user>`         | Instantly kick another user from their voice channel.           | `autokick.kick.command`   |
+
+Additionally, joining any voice channel **auto-schedules** a kick after 15 minutes. Moving between channels resets the timer. Leaving cancels it. This behavior applies to all non-bot users by default.
+
+Requires the `IntentsGuildVoiceStates` intent to be enabled. See [Configuration](#configuration) below.
+
 ## Getting Started
 
 ### Prerequisites
@@ -146,6 +162,7 @@ Requires `extras.say.command` permission. Administrators can grant this to speci
 - Go 1.26+
 - SQLite (bundled via CGO in `mattn/go-sqlite3`)
 - A Discord bot token ([Discord Developer Portal](https://discord.com/developers/applications))
+  - Required intents: **Server Members**, **Message Content** (for permissions), **Voice States** (for autokick)
 
 ### Local Setup
 

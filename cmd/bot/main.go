@@ -9,10 +9,11 @@ import (
 
 	"github.com/DownloadableFox/twotto-v2/internal/api"
 	"github.com/DownloadableFox/twotto-v2/internal/config"
+	"github.com/DownloadableFox/twotto-v2/internal/modules/autokick"
 	"github.com/DownloadableFox/twotto-v2/internal/modules/core"
+	"github.com/DownloadableFox/twotto-v2/internal/modules/extras"
 	"github.com/DownloadableFox/twotto-v2/internal/modules/ledger"
 	"github.com/DownloadableFox/twotto-v2/internal/modules/permissions"
-	"github.com/DownloadableFox/twotto-v2/internal/modules/extras"
 	"github.com/DownloadableFox/twotto-v2/internal/modules/reaction_roles"
 	"github.com/DownloadableFox/twotto-v2/internal/modules/whitelist"
 	"github.com/DownloadableFox/twotto-v2/internal/modules/yiff"
@@ -45,7 +46,7 @@ func main() {
 	}
 
 	// Set the bot's presence
-	client.Identify.Intents = discordgo.IntentsGuilds | discordgo.IntentsGuildMessages | discordgo.IntentsGuildMessageReactions | discordgo.IntentsGuildMembers
+	client.Identify.Intents = discordgo.IntentsGuilds | discordgo.IntentsGuildMessages | discordgo.IntentsGuildMessageReactions | discordgo.IntentsGuildMembers | discordgo.IntentsGuildVoiceStates
 	client.StateEnabled = true
 	client.Compress = true
 
@@ -72,6 +73,7 @@ func main() {
 	log.Info().Msg("Registering modules ...")
 	if err := moduleManager.RegisterModules(
 		core.NewCoreModule(log.Logger),
+		autokick.NewAutokickModule(log.Logger, db, client),
 		extras.NewExtrasModule(log.Logger, db),
 		ledger.NewLedgerModule(log.Logger, db, client),
 		permissions.NewPermissionsModule(log.Logger, db),
